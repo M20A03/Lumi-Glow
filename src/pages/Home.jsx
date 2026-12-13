@@ -7,47 +7,15 @@ import { products } from '../data/products';
 import './Home.css';
 
 const slides = [
-  {
-    title: 'AI Concierge Layer',
-    text: 'A realistic assistant that responds like a trained sales guide and routes visitors to the right products fast.',
-    metric: '34% higher assisted conversion',
-    image: '/images/products/serum.jpg',
-  },
-  {
-    title: 'Immersive Story Scroll',
-    text: 'Every section reveals a new value point with motion and contrast that keeps users exploring.',
-    metric: '2.3x longer browsing sessions',
-    image: '/images/products/packaging.jpg',
-  },
-  {
-    title: 'High-Intent CTA System',
-    text: 'Button styles and copy tuned for clarity, confidence, and frictionless next steps.',
-    metric: '42% more CTA interactions',
-    image: '/images/products/bundle.jpg',
-  },
+  {title: 'The daily serum', text: 'Explore serums and find a texture that suits your routine.', metric: 'Serums', image: '/images/products/serum.jpg'},
+  {title: 'The finishing touch', text: 'Discover moisturizers and everyday essentials for your skincare ritual.', metric: 'Daily care', image: '/images/product-moisturizer.png'},
+  {title: 'A moment for yourself', text: 'Browse masks and skincare collections at your own pace.', metric: 'Face masks', image: '/images/product-facemask.png'},
 ];
-
 const flow = [
-  {
-    step: '01',
-    name: 'Hook',
-    desc: 'Cinematic hero with strong hierarchy and proof cues.',
-  },
-  {
-    step: '02',
-    name: 'Engage',
-    desc: 'Hover-rich cards and interactive modules that reward exploration.',
-  },
-  {
-    step: '03',
-    name: 'Guide',
-    desc: 'AI concierge helps with objections, intent, and recommendations.',
-  },
-  {
-    step: '04',
-    name: 'Convert',
-    desc: 'Focused CTAs and low-friction actions from browse to checkout.',
-  },
+  {step:'01',name:'Discover',desc:'Browse the skincare collection and explore product categories.'},
+  {step:'02',name:'Compare',desc:'Review product descriptions and choose your essentials.'},
+  {step:'03',name:'Personalize',desc:'Use the shopping assistant if you need help finding products.'},
+  {step:'04',name:'Make it yours',desc:'Review your selections and proceed to checkout.'},
 ];
 
 function useScrollProgress() {
@@ -102,7 +70,7 @@ export default function Home() {
   );
 
   useEffect(() => {
-    if (isShowcasePaused) return undefined;
+    if (isShowcasePaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     const timer = window.setInterval(() => {
       setActive((prev) => (prev + 1) % slides.length);
@@ -268,71 +236,36 @@ export default function Home() {
         </div>
         <div className="dhv2-container dhv2-hero-grid">
           <div className="dhv2-copy reveal-left">
-            <p className="dhv2-kicker">Lumi Glow: Advanced Beauty Experience</p>
-            <h1>Unique visual flow that makes users want to keep scrolling.</h1>
+            <p className="dhv2-kicker">LUMI GLOW / EVERYDAY RITUALS</p>
+            <h1>Skincare, with intention.</h1>
             <p>
-              This layout is built to feel premium and active: strong hover reactions, cinematic transitions, carousel storytelling,
-              and an AI assistant that behaves like a real conversion specialist.
+              Discover skincare essentials for the moments you make your own. Explore textures, products and routines at your pace.
             </p>
             <div className="dhv2-actions">
               <Link to="/products" className="dhv2-btn dhv2-btn-primary">Explore Products</Link>
-              <button type="button" className="dhv2-btn dhv2-btn-outline" onClick={openConcierge}>Launch AI Concierge</button>
+              <button type="button" className="dhv2-btn dhv2-btn-outline" onClick={openConcierge}>Find your essentials</button>
             </div>
-            <div className="dhv2-pills">
-              <span>High-impact hover interactions</span>
-              <span>Autoplay carousel + manual controls</span>
-              <span>Conversion-oriented storytelling</span>
-            </div>
+            <div className="dhv2-pills"><span>Daily skincare</span><span>Product discovery</span><span>Personal routines</span></div>
           </div>
 
-          <aside className="dhv2-signal reveal-right">
-            <h3>Live Experience Pulse</h3>
-            <div className="dhv2-signal-grid">
-              <article>
-                <strong>4.9/5</strong>
-                <small>User delight score</small>
-              </article>
-              <article>
-                <strong>+68%</strong>
-                <small>Scroll depth</small>
-              </article>
-              <article>
-                <strong>24/7</strong>
-                <small>AI assist availability</small>
-              </article>
-            </div>
-            <p className="dhv2-signal-note">Keep scrolling to unlock each value block.</p>
-          </aside>
+          <aside className="dhv2-signal reveal-right" style={{padding:0,overflow:'hidden',background:'#e8d9ca'}}><img src="/images/hero.jpg" alt="Lumi Glow skincare collection" width="800" height="650" fetchPriority="high" style={{display:'block',width:'100%',height:'clamp(320px,40vw,560px)',objectFit:'cover'}}/></aside>
         </div>
       </section>
 
-      <section className="dhv2-strip" aria-label="Feature strip">
-        <div className="dhv2-strip-track">
-          <span>Premium button motion</span>
-          <span>Magnetic hover cards</span>
-          <span>Story-first layout</span>
-          <span>AI-guided recommendations</span>
-          <span>Fast checkout pathways</span>
-          <span>Premium button motion</span>
-          <span>Magnetic hover cards</span>
-          <span>Story-first layout</span>
-          <span>AI-guided recommendations</span>
-          <span>Fast checkout pathways</span>
-        </div>
-      </section>
+      <section className="dhv2-strip" aria-label="Explore the collection"><div className="dhv2-container" style={{display:'flex',gap:'1.5rem',justifyContent:'center',flexWrap:'wrap',paddingBlock:'1rem'}}>{['Cleansers','Serums','Moisturizers','Masks'].map(label=><Link key={label} to="/products" style={{color:'inherit',textDecoration:'none',fontWeight:600}}>{label}</Link>)}</div></section>
 
       <section className="dhv2-container dhv2-feature-grid reveal">
         <article className="dhv2-feature dhv2-feature-a">
-          <h3>Attractive product storytelling</h3>
-          <p>Every card reacts with depth and glow to make browsing feel alive.</p>
+          <h3>Explore the collection</h3>
+          <p>Discover essentials for your everyday skincare routine.</p>
         </article>
         <article className="dhv2-feature dhv2-feature-b">
-          <h3>Advanced CTA hierarchy</h3>
-          <p>Primary and secondary actions remain clear across all sections and devices.</p>
+          <h3>Make it your ritual</h3>
+          <p>Choose products based on your preferences and their descriptions.</p>
         </article>
         <article className="dhv2-feature dhv2-feature-c">
-          <h3>Scroll momentum design</h3>
-          <p>Sequenced reveal blocks keep attention and reduce bounce behavior.</p>
+          <h3>Find your next favorite</h3>
+          <p>Browse new discoveries and return to products you love.</p>
         </article>
       </section>
 
@@ -351,8 +284,8 @@ export default function Home() {
         }}
       >
         <div className="dhv2-carousel-head">
-          <p className="dhv2-kicker">Carousel Effect</p>
-          <h2>Interactive showcase module</h2>
+          <p className="dhv2-kicker">THE EDIT</p>
+          <h2>A closer look at the collection</h2>
           <button
             type="button"
             className="dhv2-carousel-toggle"
@@ -440,8 +373,8 @@ export default function Home() {
 
       <section className="dhv2-journey reveal">
         <div className="dhv2-container">
-          <p className="dhv2-kicker">Experience Journey</p>
-          <h2>A scroll sequence that increases buying intent</h2>
+          <p className="dhv2-kicker">Your routine</p>
+          <h2>From discovery to your daily ritual</h2>
           <div className="dhv2-journey-grid">
             {flow.map((item) => (
               <article key={item.step} className="dhv2-journey-card">
