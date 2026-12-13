@@ -11,15 +11,15 @@ export default function ProductCard({ product, delay = 0 }) {
   const revealRef = useReveal();
   const cardRef = useRef(null);
   
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
   const [isHovered, setIsHovered] = useState(false);
 
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
+    cardRef.current.style.setProperty("--mouse-x", `${x}%`);
+    cardRef.current.style.setProperty("--mouse-y", `${y}%`);
   };
 
   const isWishlisted = wishlist.includes(product.id);
@@ -29,7 +29,11 @@ export default function ProductCard({ product, delay = 0 }) {
     return Number.isInteger(val) ? val.toLocaleString('en-IN') : Number(val).toFixed(2);
   };
 
-  const stars = '★'.repeat(Math.floor(product.rating)) + (product.rating % 1 ? '☆' : '');
+  const rating = Number(product.rating);
+  const reviews = Number(product.reviews);
+  const hasRating = Number.isFinite(rating) && rating > 0 && rating <= 5 && Number.isFinite(reviews) && reviews > 0;
+  const stars = hasRating ? '★'.repeat(Math.floor(rating)) + (rating % 1 ? '☆' : '') : '';
+  const hasDiscount = Number(product.price) > 0 && Number(product.originalPrice) > Number(product.price) && Number.isFinite(Number(product.originalPrice));
 
   return (
     <div
@@ -40,11 +44,11 @@ export default function ProductCard({ product, delay = 0 }) {
       className="product-card reveal"
       style={{ 
         transitionDelay: `${delay}s`,
-        '--mouse-x': `${mousePos.x}%`,
-        '--mouse-y': `${mousePos.y}%`
+        '--mouse-x': '50%',
+        '--mouse-y': '50%'
       }}
       onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => { setIsHovered(false); setMousePos({ x: 50, y: 50 }); }}
+      onMouseLeave={() => { setIsHovered(false); cardRef.current?.style.setProperty("--mouse-x", "50%"); cardRef.current?.style.setProperty("--mouse-y", "50%"); }}
       onMouseMove={handleMouseMove}
       onClick={() => navigate(`/products/${product.id}`)}
       onKeyDown={(event) => {
@@ -92,13 +96,13 @@ export default function ProductCard({ product, delay = 0 }) {
       <div className="product-info">
         <p className="product-brand">{product.brand}</p>
         <h4 className="product-name">{product.name}</h4>
-        <div className="product-rating">
-          <span className="stars">{stars}</span>
-          <span>({product.reviews.toLocaleString()} reviews)</span>
-        </div>
+        {hasRating && <div className="product-rating" aria-label={`${rating} out of 5 stars`}>
+          <span className="stars" aria-hidden="true">{stars}</span>
+          <span>({reviews.toLocaleString()} reviews)</span>
+        </div>}
         <div className="product-price">
           <span className="price-current">₹{formatPrice(product.price)}</span>
-          {product.originalPrice && (
+          {hasDiscount && (
             <>
               <span className="price-original">₹{formatPrice(product.originalPrice)}</span>
               <span className="price-badge">SAVE {Math.round((1 - product.price/product.originalPrice)*100)}%</span>
