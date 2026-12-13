@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import Navbar from './components/Navbar';
@@ -11,16 +11,16 @@ import CookieBanner from './components/CookieBanner';
 import BackToTop from './components/BackToTop';
 import ChatBot from './components/ChatBot';
 import GlobalFX from './components/GlobalFX';
-import Home from './pages/Home';
-import Products from './pages/Products';
-import ProductDetail from './pages/ProductDetail';
-import Wishlist from './pages/Wishlist';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import FAQ from './pages/FAQ';
-import TrackOrder from './pages/TrackOrder';
-import Sustainability from './pages/Sustainability';
-import Checkout from './pages/Checkout';
+const Home = lazy(() => import('./pages/Home'));
+const Products = lazy(() => import('./pages/Products'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Wishlist = lazy(() => import('./pages/Wishlist'));
+const About = lazy(() => import('./pages/About'));
+const Contact = lazy(() => import('./pages/Contact'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const TrackOrder = lazy(() => import('./pages/TrackOrder'));
+const Sustainability = lazy(() => import('./pages/Sustainability'));
+const Checkout = lazy(() => import('./pages/Checkout'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -31,35 +31,39 @@ function ScrollToTop() {
 function GlobalScrollObserver() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.05, rootMargin: '120px 0px 60px 0px' });
-
-    const revealSelector = '.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-glow';
-
-    const shouldRevealImmediately = (el) => {
-      const rect = el.getBoundingClientRect();
-      return rect.top <= window.innerHeight * 1.15;
+    const selector = '.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-glow';
+    const observer = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        }, { threshold: 0.05, rootMargin: '120px 0px' })
+      : null;
+    const watch = el => {
+      if (el.classList.contains('visible')) return;
+      if (observer) observer.observe(el);
+      else el.classList.add('visible');
     };
-
-    // Delay slightly to allow React to mount the DOM nodes after route change
-    const timeout = setTimeout(() => {
-      document.querySelectorAll(revealSelector).forEach(el => {
-        if (el.classList.contains('visible')) return;
-        if (shouldRevealImmediately(el)) {
-          el.classList.add('visible');
-          return;
+    document.querySelectorAll(selector).forEach(watch);
+    const mutations = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.matches(selector)) watch(node);
+          node.querySelectorAll(selector).forEach(watch);
         }
-        observer.observe(el);
-      });
-    }, 40);
-
-    return () => { clearTimeout(timeout); observer.disconnect(); };
+        for (const node of record.removedNodes) {
+          if (node.nodeType !== 1 || !observer) continue;
+          if (node.matches(selector)) observer.unobserve(node);
+          node.querySelectorAll(selector).forEach(el => observer.unobserve(el));
+        }
+      }
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+    return () => { observer?.disconnect(); mutations.disconnect(); };
   }, [pathname]);
   return null;
 }
@@ -70,7 +74,7 @@ function Layout({ children }) {
       <GlobalFX />
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navbar />
-      <main id="main-content" className="site-content">{children}</main>
+      <main id="main-content" tabIndex={-1} className="site-content">{children}</main>
       <Footer />
       <CartDrawer />
       <Toast />
@@ -90,6 +94,7 @@ export default function App() {
           <ScrollToTop />
           <GlobalScrollObserver />
           <Layout>
+            <Suspense fallback={<div role="status" style={{ padding: "4rem 1rem", textAlign: "center" }}>Loading collection…</div>}>
             <Routes>
               <Route path="/"               element={<Home />}          />
               <Route path="/products"       element={<Products />}      />
@@ -101,7 +106,9 @@ export default function App() {
               <Route path="/track-order"    element={<TrackOrder />}    />
               <Route path="/sustainability" element={<Sustainability />} />
               <Route path="/checkout"       element={<Checkout />}      />
+              <Route path="*" element={<section style={{ padding: "4rem 1rem", textAlign: "center" }}><h1>Page not found</h1><p>This page may have moved.</p><Link to="/products">Explore the collection</Link></section>} />
             </Routes>
+            </Suspense>
           </Layout>
         </WishlistProvider>
       </CartProvider>
